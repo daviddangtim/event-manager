@@ -9,7 +9,7 @@ const router = Router();
 router.post(
   '/register',
   authenticate,
-  requirePermission('super_admin'),
+  requirePermission('staff:register'),
   AuthController.registerStaff
 )
 
