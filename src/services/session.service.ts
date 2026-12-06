@@ -74,4 +74,11 @@ export class SessionService {
 
     return counts;
   }
+  static async deleteSession(userId: string) {
+      try {
+        await redis.del(`session:user:${userId}`);
+      } catch (err) {
+        console.error('[SESSION_DELETE_FAILED]', err);
+      }
+    }
 }
