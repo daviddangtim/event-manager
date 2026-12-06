@@ -9,5 +9,6 @@ const router = Router();
 router.use('/auth', authRoutes);
 router.use('/attendees', attendeeRoutes);
 router.use('/checkins', checkinRoutes);
+router.use('/admin', checkinRoutes);
 
 export default router;

@@ -42,7 +42,6 @@ setInterval(async () => {
     console.log(`[Write-Behind] Flushed ${batch.length} check-ins to PostgreSQL.`);
   } catch (error) {
     console.error("[Write-Behind Error] Failed to flush batch to PostgreSQL:", error);
-    // Re-queue failed items back into the array so they aren't lost
     writeQueue.push(...batch);
   }
 }, 5000);

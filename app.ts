@@ -3,9 +3,9 @@ import http from 'http';
 import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import * as redis from './src/config/redis.ts';
 import routes from './src/routes/index.ts';
 import {errorHandler}  from './src/middleware/errorHandler.ts';
-import * as redis from './src/config/redis.ts';
 import { hydrateRedisCache } from './src/utils/cacheHydrator.ts';
 
 dotenv.config();
