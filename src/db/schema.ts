@@ -8,6 +8,8 @@ import {
   integer,
   uuid,
   uniqueIndex,
+  index,
+  primaryKey
 } from 'drizzle-orm/pg-core';
 
 // Staff / System Users
@@ -122,8 +124,47 @@ export const auditLogs = pgTable('audit_logs', {
   actorUserId: uuid('actor_user_id').references(() => users.id, {
     onDelete: 'set null',
   }),
-  action: text('action').notNull(), // e.g., 'STAFF_REGISTERED', 'ROLE_ASSIGNED', 'OFFLINE_SYNC', 'ACCESS_DENIED'
-  target: text('target'), // e.g., target user email, attendee code, or route path
-  metadata: text('metadata'), // JSON-serialized string with extra context (counts, role name, gateId)
+  action: text('action').notNull(), 
+  target: text('target'), 
+  metadata: text('metadata'), 
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const messages = pgTable(
+  'messages',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    senderUserId: uuid('sender_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    recipientUserId: uuid('recipient_user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    targetGateId: integer('target_gate_id').references(() => gates.id, {
+      onDelete: 'set null',
+    }),
+    targetRole: text('target_role'), 
+    priority: text('priority').default('normal').notNull(), // 'normal' | 'urgent'
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_messages_created_at').on(table.createdAt),
+    index('idx_messages_recipient_created').on(table.recipientUserId, table.createdAt),
+    index('idx_messages_gate_created').on(table.targetGateId, table.createdAt),
+  ]
+);
+
+export const messageReads = pgTable(
+  'message_reads',
+  {
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => messages.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    readAt: timestamp('read_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.messageId, table.userId] })]
+);
