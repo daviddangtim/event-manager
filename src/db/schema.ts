@@ -168,3 +168,20 @@ export const messageReads = pgTable(
   },
   (table) => [primaryKey({ columns: [table.messageId, table.userId] })]
 );
+
+export const deviceTokens = pgTable(
+  'device_tokens',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    token: text('token').notNull().unique(),
+    platform: text('platform').notNull(), 
+    isActive: boolean('is_active').default(true).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index('idx_device_tokens_user_id').on(table.userId)]
+);
