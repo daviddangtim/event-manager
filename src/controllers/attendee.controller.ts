@@ -16,7 +16,7 @@ export class AttendeeController {
       const { fullName, email, phone, ticketTier, qrPayload } = req.body;
       const registeredBy = req.user!.id;
 
-     // Access code generator
+    
       const accessCode = generateAccessCode();
 
       const attendee = await AttendeeService.createAttendee({
